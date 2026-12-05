@@ -19,6 +19,26 @@ public sealed class MultiplayerWatchtowerScenarios
     private static Func<object, object[], bool> submit;
 
     [Tool(
+        "totalfog/prepare_lookout_role_fixture",
+        Description = "On a paused disposable single-player map, stage one worker with Surveillance as their only work priority. Save separately before adding a work-priority mod to test its migration and automatic job assignment."
+    )]
+    public static Task<object> PrepareRoleFixture(IRimBridgeContext context) =>
+        context.MainThread.InvokeAsync<object>(() =>
+        {
+            var map = Find.CurrentMap;
+            if (map == null || !Find.TickManager.Paused || MultiplayerIntegration.Active)
+                throw new InvalidOperationException(
+                    "Load a paused disposable single-player fixture."
+                );
+            Command("setup-lookout", map.uniqueID, 0, 0);
+            var pawn = map.mapPawns.AllPawnsSpawned.Single(p =>
+                p.Name?.ToStringShort == "Tower MP lookout"
+            );
+            pawn.workSettings.SetPriority(WatchtowerDefOf.TotalFog_WatchtowerLookout.workType, 4);
+            return State(map);
+        });
+
+    [Tool(
         "totalfog/multiplayer_watchtower",
         Description = "Register this probe ALONE on BOTH main menus for a FRESH session; require equal appended IDs. Do not load older instrumented MP saves. Setup/collapse/cleanup use synchronized native world commands. Move submits a native drafted Goto to the tower center outside simulation, exercising MP capture before tower conversion. Watch/descend invoke the tower's actual float-menu action outside simulation. Status is read-only and resolves saved native objects by IDs, including after rejoin. Never steps ticks. Use a task-owned fresh save; excluded from player ZIPs."
     )]
@@ -27,7 +47,8 @@ public sealed class MultiplayerWatchtowerScenarios
         string action = "status",
         int mapId = 0,
         int towerId = 0,
-        int pawnId = 0
+        int pawnId = 0,
+        int priority = 0
     ) =>
         context.MainThread.InvokeAsync<object>(() =>
         {
@@ -61,11 +82,28 @@ public sealed class MultiplayerWatchtowerScenarios
                 || AccessTools.Property(api, "IsReplay").GetValue(null) is not false
             )
                 throw new InvalidOperationException("Use a registered live non-desynced session.");
-            if (action is "move" or "watch" or "descend")
+            if (action is "move" or "watch" or "descend" or "priority")
             {
                 var (tower, pawn) = Resolve(map, towerId, pawnId);
                 if (pawn.Faction != Faction.OfPlayer)
                     throw new InvalidOperationException("Use the local player's owned pawn.");
+                if (action == "priority")
+                {
+                    if (priority is < 0 or > 4 || !MultiplayerIntegration.DeferOrderedJobConversion)
+                        throw new InvalidOperationException(
+                            "Set a native work priority from the Multiplayer interface."
+                        );
+                    var work = WatchtowerDefOf.TotalFog_WatchtowerLookout.workType;
+                    int previousPriority = pawn.workSettings.GetPriority(work);
+                    pawn.workSettings.SetPriority(work, priority);
+                    return new
+                    {
+                        success = true,
+                        before = previousPriority,
+                        immediate = pawn.workSettings.GetPriority(work),
+                        requested = priority,
+                    };
+                }
                 if (action == "move")
                 {
                     if (!pawn.Drafted)
@@ -101,11 +139,11 @@ public sealed class MultiplayerWatchtowerScenarios
                     immediateJob = pawn.CurJob?.def.defName,
                 };
             }
-            if (action is not ("setup" or "collapse" or "cleanup"))
+            if (action is not ("setup" or "setup-lookout" or "collapse" or "cleanup"))
                 throw new ArgumentException(
-                    "Use setup/move/watch/descend/collapse/cleanup/status."
+                    "Use setup/setup-lookout/priority/move/watch/descend/collapse/cleanup/status."
                 );
-            if (action != "setup")
+            if (action is not ("setup" or "setup-lookout"))
                 Resolve(map, towerId, pawnId);
             return new
             {
@@ -129,7 +167,7 @@ public sealed class MultiplayerWatchtowerScenarios
     private static void Command(string action, int mapId, int towerId, int pawnId)
     {
         var map = Find.Maps.Single(m => m.uniqueID == mapId);
-        if (action == "setup")
+        if (action is "setup" or "setup-lookout")
         {
             if (map.listerThings.AllThings.OfType<Building_Watchtower>().Any())
                 throw new InvalidOperationException(
@@ -157,6 +195,19 @@ public sealed class MultiplayerWatchtowerScenarios
             pawn.Name = new NameSingle("Tower MP lookout");
             pawn.equipment.DestroyAllEquipment();
             GenSpawn.Spawn(pawn, tower.Approach, map);
+            if (action == "setup-lookout")
+            {
+                Find.PlaySettings.useWorkPriorities = true;
+                var work = WatchtowerDefOf.TotalFog_WatchtowerLookout.workType;
+                foreach (var colonist in map.mapPawns.FreeColonistsSpawned.ToArray())
+                    colonist.workSettings.SetPriority(work, 0);
+                pawn.workSettings.DisableAll();
+                for (int hour = 0; hour < 24; hour++)
+                    pawn.timetable.SetAssignment(hour, TimeAssignmentDefOf.Work);
+                foreach (var need in pawn.needs.AllNeeds)
+                    need.CurLevelPercentage = 1f;
+                return;
+            }
             pawn.drafter.Drafted = true;
             pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait, 20000));
             return;
@@ -205,6 +256,11 @@ public sealed class MultiplayerWatchtowerScenarios
                     health = p.health.summaryHealth.SummaryHealthPercent,
                     job = p.CurJob?.def.defName,
                     jobId = p.CurJob?.loadID,
+                    workGiver = p.CurJob?.workGiverDef?.defName,
+                    priority = p.workSettings.GetPriority(
+                        WatchtowerDefOf.TotalFog_WatchtowerLookout.workType
+                    ),
+                    p.Drafted,
                     range = p.TryGetComp<CompFog>()?.FieldOfViewWatcher?.LastSightRange,
                     offset = TowerPresentation.Offset(p).ToString(),
                 })

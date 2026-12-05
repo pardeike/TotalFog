@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -117,7 +118,7 @@ public sealed class WatchtowerCEScenarios
 
     [Tool(
         "totalfog/watchtower_ce",
-        Description = "Check actual CE collision bounds during native ladder movement, native tall-obstacle hit checks with a separate sight source, and ordinary automatic short-bow fire over a low wall using real inventory arrows. Native CE launch/impact observers preserve results. Restore the unchanged paused named single-player fixture; reject Multiplayer."
+        Description = "Check CE ladder collision bounds, short-bow fire over low walls, in-flight saves, incoming fire and a drafted rifle lookout reloading from inventory. Restore the unchanged paused named single-player fixture; reject Multiplayer."
     )]
     public static async Task<object> Run(
         IRimBridgeContext ctx,
@@ -507,7 +508,10 @@ public sealed class WatchtowerCEScenarios
                     impacts.Contains(lookout.ThingID)
                         && (lookout.Dead || Injury(lookout) > lookoutInjury)
                 );
-                enemy.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait, 20000));
+                enemy.jobs.StartJob(
+                    JobMaker.MakeJob(JobDefOf.Wait, 20000),
+                    JobCondition.InterruptForced
+                );
                 enemy.stances.CancelBusyStanceHard();
                 lookout.jobs.TryTakeOrderedJob(
                     JobMaker.MakeJob(WatchtowerDefOf.TotalFog_WatchtowerDescend, tower)
@@ -527,6 +531,130 @@ public sealed class WatchtowerCEScenarios
                 );
             });
             await Capture("partial-descent");
+            await On(() => Record("complete-bow-state"));
+            await Until(() => tower.Occupant == null, "ground exit before rifle control", 180);
+
+            ThingComp rifleAmmo = null;
+            PropertyInfo rounds = null;
+            await On(() =>
+            {
+                var targetCell = enemy.PositionHeld;
+                enemy.Destroy(DestroyMode.Vanish);
+                enemy = AddPawn(targetCell, Faction.OfAncientsHostile);
+                lookout = AddPawn(tower.Approach, Faction.OfPlayer);
+                verb = Equip(lookout, "Gun_BoltActionRifle", "Ammo_303British_FMJ");
+                rifleAmmo = Ammo(lookout.equipment.Primary);
+                rounds = AccessTools.Property(rifleAmmo.GetType(), "CurMagCount");
+                rounds.SetValue(rifleAmmo, 1);
+                observedShooter = lookout;
+                launches.Clear();
+                impacts.Clear();
+                shots.Clear();
+                draws.Clear();
+                lookout.jobs.TryTakeOrderedJob(
+                    JobMaker.MakeJob(WatchtowerDefOf.TotalFog_WatchtowerWatch, tower)
+                );
+            });
+            await Until(() => tower.Watching, "rifle lookout on deck", 200);
+            await On(() =>
+            {
+                FogSettings.TowerShootingAllowed = true;
+                Check("CE elevated rifle can target open lane", verb.CanHitTarget(enemy));
+            });
+            await Until(() => launches.Count > 0, "last loaded rifle round", 600);
+            await On(() =>
+            {
+                Record("last-loaded-rifle-round");
+                Check("CE fires the last loaded rifle round", (int)rounds.GetValue(rifleAmmo) == 0);
+                Check(
+                    "CE starts its native reload while the tower still provides sight",
+                    lookout.CurJobDef?.defName == "ReloadWeapon" && tower.ProvidesSight
+                );
+            });
+            await Until(() => shots.All(shot => !shot.Spawned), "first rifle bullet resolves", 100);
+            await On(() =>
+            {
+                // Give the resumed job a fresh target after the first bullet has resolved.
+                var targetCell = tower.Position + IntVec3.East * 12;
+                (enemy.Corpse as Thing ?? enemy).Destroy(DestroyMode.Vanish);
+                enemy = AddPawn(targetCell, Faction.OfAncientsHostile);
+                Check(
+                    "CE still reloads with the replacement target in sight",
+                    verb.CanHitTarget(enemy) && lookout.CurJobDef?.defName == "ReloadWeapon"
+                );
+                towerId = tower.ThingID;
+                lookoutId = lookout.ThingID;
+                enemyId = enemy.ThingID;
+                GameDataSaveLoader.SaveGame(evidenceLabel + "-rifle-reload");
+            });
+            reloaded = await ctx.Tools.CallAsync(
+                "rimworld/load_game_ready",
+                new
+                {
+                    saveName = evidenceLabel + "-rifle-reload",
+                    readiness = "visual",
+                    pauseIfNeeded = true,
+                },
+                cancellationToken: cancellationToken
+            );
+            proof.assertions.Add(
+                RimBridgeEvidence.ToolSucceeded("native CE reload job save/load", reloaded)
+            );
+            if (!reloaded.Succeeded())
+                throw new InvalidOperationException("Native CE reload job save/load.");
+            await On(() =>
+            {
+                map = Find.CurrentMap;
+                var loaded = map.listerThings.AllThings.ToDictionary(t => t.ThingID);
+                tower = (Building_Watchtower)loaded[towerId];
+                lookout = (Pawn)loaded[lookoutId];
+                enemy = (Pawn)loaded[enemyId];
+                observedShooter = lookout;
+                rifleAmmo = Ammo(lookout.equipment.Primary);
+                verb = lookout.equipment.Primary.TryGetComp<CompEquippable>().PrimaryVerb;
+                Check(
+                    "saved reload retains the lookout and sight on the deck",
+                    tower.Occupant == lookout
+                        && tower.ProvidesSight
+                        && tower.Elevation == 1
+                        && lookout.CurJobDef?.defName == "ReloadWeapon"
+                );
+            });
+            await Until(
+                () => launches.Count >= 2 || !tower.Watching,
+                "second rifle shot after native reload",
+                1000
+            );
+            await On(() =>
+            {
+                Record("rifle-reload-result");
+                Check(
+                    "CE reload retains the drafted lookout on deck",
+                    tower.Watching && tower.Occupant == lookout && tower.Elevation == 1
+                );
+                Check(
+                    "CE rifle automatic fire resumes with ammunition from inventory",
+                    launches.Count >= 2 && (int)rounds.GetValue(rifleAmmo) > 0
+                );
+                lookout.drafter.FireAtWill = false;
+                AccessTools.Method(rifleAmmo.GetType(), "TryStartReload").Invoke(rifleAmmo, null);
+                Check(
+                    "CE manual reload also begins on the deck",
+                    lookout.CurJobDef?.defName == "ReloadWeapon" && tower.ProvidesSight
+                );
+                lookout.drafter.Drafted = false;
+            });
+            await Until(
+                () => tower.Occupant == null,
+                "ground exit after undrafting during reload",
+                500
+            );
+            await On(() =>
+                Check(
+                    "undrafting during CE reload uses the ladder",
+                    lookout.Position == tower.Approach && !tower.Watching
+                )
+            );
 
             Pawn AddPawn(IntVec3 cell, Faction faction)
             {
@@ -549,25 +677,26 @@ public sealed class WatchtowerCEScenarios
                 pawn.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait, 20000));
                 return pawn;
             }
-            Verb EquipBow(Pawn pawn)
+            Verb EquipBow(Pawn pawn) => Equip(pawn, "Bow_Short", "Ammo_Arrow_Stone");
+
+            ThingComp Ammo(ThingWithComps weapon) =>
+                weapon.AllComps.Single(c => c.GetType().FullName == "CombatExtended.CompAmmoUser");
+
+            Verb Equip(Pawn pawn, string weaponDef, string ammoDef)
             {
-                var bow = (ThingWithComps)
-                    ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Bow_Short"));
-                pawn.equipment.AddEquipment(bow);
-                var arrows = ThingMaker.MakeThing(
-                    DefDatabase<ThingDef>.GetNamed("Ammo_Arrow_Stone")
-                );
-                arrows.stackCount = 20;
-                if (!pawn.inventory.innerContainer.TryAdd(arrows))
-                    throw new InvalidOperationException("Native arrow inventory failed.");
-                var ammo = bow.AllComps.Single(c =>
-                    c.GetType().FullName == "CombatExtended.CompAmmoUser"
-                );
+                var weapon = (ThingWithComps)
+                    ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(weaponDef));
+                pawn.equipment.AddEquipment(weapon);
+                var rounds = ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(ammoDef));
+                rounds.stackCount = 20;
+                if (!pawn.inventory.innerContainer.TryAdd(rounds))
+                    throw new InvalidOperationException("Native ammunition inventory failed.");
+                var ammo = Ammo(weapon);
                 AccessTools
                     .Method(ammo.GetType(), "ResetAmmoCount")
                     .Invoke(ammo, new object[] { null });
                 pawn.skills.GetSkill(SkillDefOf.Shooting).Level = 20;
-                return bow.TryGetComp<CompEquippable>().PrimaryVerb;
+                return weapon.TryGetComp<CompEquippable>().PrimaryVerb;
             }
             void Record(string phase) =>
                 states.Add(
@@ -630,7 +759,6 @@ public sealed class WatchtowerCEScenarios
                     .Invoke(selected, args);
                 return new { allowed, report = args[2] };
             }
-            await On(() => Record("complete-state"));
             async Task Frame()
             {
                 var r = await ctx.Tools.CallAsync(

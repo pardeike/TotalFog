@@ -584,6 +584,20 @@ or exceptions occur in `artifacts/logs/feedback-ce-native-20261021.log`.
 The structured result is `artifacts/feedback-ce-tower-20261021.json`, with three
 native crops under `artifacts/CECore16UserData/Screenshots/`.
 
+On macOS RimWorld 1.7.5028 rev893, CE's 17.0 development build
+(`1cb407136e-dev`) reproduces a separate rifle failure. The last shot starts
+CE's reload job, suspends the tower job and clears its sight. The fix keeps
+CE's own reload job on the deck and resumes the drafted watch when it
+finishes. The 36 native controls cover short-bow fire and collision, the bolt
+action rifle's second shot, saving and loading during its reload, and leaving
+by the ladder when undrafted during a manual reload. The same gameplay DLL
+passes 27 native Work-tab controls and the CE ground hit checks. The ground bow
+fires when its target is visible and spends no arrows while it is hidden. A
+powered mini-turret retains 100 rounds with a hidden target and drops to 90 after
+the target becomes visible. Results, native logs and frozen payload verification
+are under `artifacts/ce17/`. The Workshop report's weapon, draft state and exact
+loadout remain unknown.
+
 The remaining underground-room report concerns VGE/VGE2 plus Rim Effect on
 Odyssey missions. It has no supplied save, log or complete mod list. The plain
 chunk invalidation correction does not establish a fix for that room delay.

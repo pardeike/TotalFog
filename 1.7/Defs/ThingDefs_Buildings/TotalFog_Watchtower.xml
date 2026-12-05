@@ -76,6 +76,21 @@
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
   <WorkGiverDef>
+    <defName>TotalFog_WatchtowerLookout</defName>
+    <label>keep watch from a tower</label>
+    <giverClass>TotalFog.Watchtowers.WorkGiver_WatchtowerLookout</giverClass>
+    <workType>TotalFog_Surveillance</workType>
+    <priorityInType>100</priorityInType>
+    <verb>keep watch from</verb>
+    <gerund>keeping watch from</gerund>
+    <directOrderable>false</directOrderable>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+    <requiredCapacities>
+      <li>Moving</li>
+      <li>Sight</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
     <defName>TotalFog_WatchtowerRescue</defName>
     <label>rescue from watchtower</label>
     <giverClass>TotalFog.Watchtowers.WorkGiver_WatchtowerRescue</giverClass>

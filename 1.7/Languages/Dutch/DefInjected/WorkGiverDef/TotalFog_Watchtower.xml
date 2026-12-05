@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>de wacht houden in een toren</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>de wacht houden in</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>houdt de wacht in</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>red vanaf wachttoren</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>red</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>redden</TotalFog_WatchtowerRescue.gerund>

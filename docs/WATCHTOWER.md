@@ -4,11 +4,10 @@
 
 Current source includes the production tower, timed/drafted orders, wall-link
 correction, front ladder placement, native-style blueprints and rotating
-undrafted lookouts. It is part of the active `Current/` payload shared by 1.6
-and 1.7. Earlier native 1.7 controls cover the user's three-tower row drag, watch/draft
+undrafted lookouts. RimWorld 1.7 loads the active `1.7/` payload. Earlier native
+1.7 controls cover the user's three-tower row drag, watch/draft
 transitions, blueprint presentation, all four lookout facings and a visible
-tower melee attack. Current source passes 462 C# tests
-and seven artifact-gate tests.
+tower melee attack.
 A bounded native Core-only check on both 1.6 and 1.7 rejects hidden Thing acquisition and shots,
 retains visible targets and blind-cell fire, and completes replacement retrieval
 after an ascending rescuer dies. Earlier larger suites retain their recorded hashes.
@@ -24,6 +23,39 @@ includes the subsequent tower corrections, while retaining the earlier broader
 checks at their recorded hashes. Later source work is not automatically present
 in that archive. [COVERAGE.md](COVERAGE.md#current-status) owns overall status;
 [VALIDATION.md](VALIDATION.md) retains candidate hashes, failures and receipts.
+
+## Automatic lookout work in 1.7
+
+Set a colonist's **Surveillance** priority in the Work tab to assign camera
+and lookout work. Surveillance is the former Cameras column and keeps its saved
+priorities. The native scheduler offers camera consoles first. It offers tower
+work to undrafted colonists with sight and movement when both the deck and the
+ladder approach are in their allowed area. The Intellectual work tag applies to
+camera consoles, so a colonist who cannot do Intellectual work can still keep watch.
+
+A lookout keeps watch for up to one in-game hour. The usual ladder descent lets
+the native scheduler choose the next job from a walkable cell. Sight drops during
+descent, including when the same colonist returns for another shift. Changing the
+schedule to sleep or recreation ends tower work early. Drafting a lookout on the
+deck converts the position to a manual hold. Right-click a tower for a manual
+timed watch or drafted hold.
+
+Run `totalfog/watchtower_lookout_work` on a paused initialized single-player
+fixture with two eligible colonists and a clear patch. It stages a tower and
+console, exercises the native work scheduler, then reloads the supplied save.
+It passes on macOS RimWorld 1.7.5028 with the vanilla Work tab, Work Rework
+1.0.3 and [FSF] Complex Jobs. `totalfog/prepare_lookout_role_fixture` stages a
+single assignment for WorkRoles migration. WorkRoles 1.9.3 created and assigned
+Surveillance, and the worker took the tower in single-player and shared-colony
+Multiplayer.
+
+For two-client 1.7 lookout checks, register `totalfog/multiplayer_watchtower`
+on both main menus. Use `setup-lookout` to stage the worker and `priority` to
+submit a native Work priority change. Compare both clients at matching paused
+clocks. The 1.7 port passed assignment, ascent, sight, cold live rejoin and
+descent on disable. The host's map-biome exception in ambient-sound setup also
+reproduces with Total Fog absent. These checks cover one local shared-colony
+session on the 1.7 port.
 
 ## Recorded 1.6 production evidence
 

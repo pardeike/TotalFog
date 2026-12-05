@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
+using TotalFog.Compatibility;
 using Verse;
 using Verse.AI;
 
@@ -309,14 +310,26 @@ internal static class WatchtowerPatches
             __result = true;
     }
 
-    internal static void FinalizerPostfix(JobDriver __instance, ref Job __result)
+    internal static void FinalizerPostfix(
+        JobDriver __instance,
+        JobCondition condition,
+        ref Job __result
+    )
     {
         var pawn = __instance.GetActor();
         if (__result != null || pawn?.Spawned != true || pawn.Downed || pawn.Dead)
             return;
         var tower = TowerPresentation.TowerFor(pawn);
         if (tower?.ElevationFor(pawn) > 0)
-            __result = JobMaker.MakeJob(WatchtowerDefOf.TotalFog_WatchtowerDescend, tower);
+        {
+            var next =
+                condition == JobCondition.Succeeded
+                && tower.Watching
+                && CombatExtendedTowers.ReloadsOnDeck(pawn, pawn.CurJob, tower)
+                    ? WatchtowerDefOf.TotalFog_WatchtowerWatch
+                    : WatchtowerDefOf.TotalFog_WatchtowerDescend;
+            __result = JobMaker.MakeJob(next, tower);
+        }
     }
 
     internal static void ReachabilityPrefix(
@@ -361,11 +374,12 @@ internal static class WatchtowerPatches
         var tower = TowerPresentation.TowerFor(___pawn);
         if (tower == null)
             return true;
-        bool shooting =
-            FogSettings.TowerShootingAllowed
-            && tower.ElevationFor(___pawn) == 1
-            && (job.def == JobDefOf.AttackStatic || job.def == JobDefOf.Wait_Combat);
-        if (shooting)
+        bool staysOnDeck =
+            CombatExtendedTowers.ReloadsOnDeck(___pawn, job, tower)
+            || FogSettings.TowerShootingAllowed
+                && tower.ElevationFor(___pawn) == 1
+                && (job.def == JobDefOf.AttackStatic || job.def == JobDefOf.Wait_Combat);
+        if (staysOnDeck)
         {
             tower.Watching = true;
             tower.RefreshSight();
@@ -373,7 +387,9 @@ internal static class WatchtowerPatches
         // Native non-opportunistic jobs must still descend. A direct descend
         // order must not enqueue a redundant second descent after the finalizer.
         __result =
-            shooting || job.def == WatchtowerDefOf.TotalFog_WatchtowerDescend ? null : finalizerJob;
+            staysOnDeck || job.def == WatchtowerDefOf.TotalFog_WatchtowerDescend
+                ? null
+                : finalizerJob;
         return false;
     }
 

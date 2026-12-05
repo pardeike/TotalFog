@@ -2,7 +2,7 @@
 <!-- Modified by Andreas Pardeike for Total Fog, 2026-10-04. -->
 <Manifest>
   <identifier>TotalFog</identifier>
-  <version>1.0.5</version>
+  <version>1.0.6</version>
   <dependencies />
   <incompatibleWith />
   <loadBefore />

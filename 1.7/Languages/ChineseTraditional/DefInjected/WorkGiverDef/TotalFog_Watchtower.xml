@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>在瞭望塔值勤</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>從這裡瞭望</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>正在瞭望</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>從瞭望塔救援</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>救援</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>救援</TotalFog_WatchtowerRescue.gerund>

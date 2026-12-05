@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>gözetleme kulesinde nöbet tut</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>nöbet tut</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>nöbet tutuyor</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>gözcü kulesinden kurtar</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>kurtar</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>kurtarmaya</TotalFog_WatchtowerRescue.gerund>

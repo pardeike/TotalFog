@@ -84,8 +84,11 @@ public sealed class CombatExtendedAmmoFixture
                         FogSettings.BaseViewRange = 5;
                         RefreshSight();
                         shooter = PawnGenerator.GeneratePawn(
-                            PawnKindDefOf.Colonist,
-                            Faction.OfPlayer
+                            new PawnGenerationRequest(
+                                PawnKindDefOf.Colonist,
+                                Faction.OfPlayer,
+                                mustBeCapableOfViolence: true
+                            )
                         );
                         Owned.Add(shooter);
                         shooter.Name = new NameSingle("TF_CE_Archer");

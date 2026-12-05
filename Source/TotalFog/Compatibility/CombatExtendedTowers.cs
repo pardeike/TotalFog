@@ -9,6 +9,7 @@ using TotalFog.Core;
 using TotalFog.Watchtowers;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace TotalFog.Compatibility;
 
@@ -19,11 +20,22 @@ internal static class CombatExtendedTowers
     private static Func<Thing, Bounds> nativeBounds;
     private static MethodInfo boundsMethod;
     private static Func<Verb, ThingDef> projectile;
+    private static JobDef reloadWeapon;
 
     internal static void Install(Harmony harmony)
     {
         if (!ModsConfig.IsActive("ceteam.combatextended"))
             return;
+        var reload = DefDatabase<JobDef>.GetNamedSilentFail("ReloadWeapon");
+        if (
+            reload?.driverClass.FullName == "CombatExtended.JobDriver_Reload"
+            && PatchSafety.Patch(
+                harmony,
+                AccessTools.Method(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob)),
+                prefix: new HarmonyMethod(typeof(CombatExtendedTowers), nameof(StartReloadPrefix))
+            )
+        )
+            reloadWeapon = reload;
         string hook = "height bindings";
         try
         {
@@ -127,6 +139,28 @@ internal static class CombatExtendedTowers
                 "[Total Fog] Combat Extended tower integration (" + hook + "): " + exception
             );
         }
+    }
+
+    internal static bool ReloadsOnDeck(Pawn pawn, Job job, Building_Watchtower tower) =>
+        reloadWeapon != null
+        && job?.def == reloadWeapon
+        && pawn.Drafted
+        && tower is { Elevation: 1 }
+        && tower.Occupant == pawn
+        && job.targetA.Thing == pawn
+        && job.targetB.Thing is ThingWithComps weapon
+        && weapon == pawn.equipment?.Primary;
+
+    private static void StartReloadPrefix(Pawn ___pawn, Job newJob, ref bool resumeCurJobAfterwards)
+    {
+        // The native suspension path skips the tower's finalizer and queues a
+        // fresh climb. Use the existing handoff for stationary combat jobs.
+        if (
+            resumeCurJobAfterwards
+            && newJob?.def == reloadWeapon
+            && ReloadsOnDeck(___pawn, newJob, TowerPresentation.TowerFor(___pawn))
+        )
+            resumeCurJobAfterwards = false;
     }
 
     internal static void ShootLinePostfix(

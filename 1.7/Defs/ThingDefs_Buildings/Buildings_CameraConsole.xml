@@ -82,6 +82,9 @@
     <label>operate camera console</label>
     <giverClass>TotalFog.WorkGiver_MonitorVision</giverClass>
     <workType>TotalFog_Surveillance</workType>
+    <workTags>
+      <li>Intellectual</li>
+    </workTags>
     <priorityInType>150</priorityInType>
     <verb>operate</verb>
     <gerund>operating</gerund>

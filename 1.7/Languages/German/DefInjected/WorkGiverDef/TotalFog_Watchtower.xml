@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>auf einem Wachturm Wache halten</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>Wache halten auf</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>hält Wache auf</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>Vom Wachturm retten</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>retten</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>Retten von</TotalFog_WatchtowerRescue.gerund>

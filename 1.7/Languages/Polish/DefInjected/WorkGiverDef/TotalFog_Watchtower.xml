@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>obserwacja z wieży</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>obserwuj z</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>obserwuje z</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>ratuj z wieży strażniczej</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>uratuj</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>ratowanie</TotalFog_WatchtowerRescue.gerund>

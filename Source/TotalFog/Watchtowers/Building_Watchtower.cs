@@ -14,6 +14,7 @@ public static class WatchtowerDefOf
     public static JobDef TotalFog_WatchtowerWatch;
     public static JobDef TotalFog_WatchtowerDescend;
     public static JobDef TotalFog_WatchtowerRetrieve;
+    public static WorkGiverDef TotalFog_WatchtowerLookout;
 }
 
 /// <summary>One solid edifice and one native pawn. Elevation never changes map-space coordinates.</summary>
@@ -55,7 +56,7 @@ public sealed class Building_Watchtower : WatchtowerGraphic
         && Occupant.Awake()
         && !Occupant.InMentalState;
 
-    internal bool CanEnter(Pawn pawn, Thing retrieve = null) =>
+    internal bool CanEnter(Pawn pawn, Thing retrieve = null, Danger danger = Danger.Deadly) =>
         Spawned
         && pawn?.Spawned == true
         && pawn.RaceProps.Humanlike
@@ -64,7 +65,7 @@ public sealed class Building_Watchtower : WatchtowerGraphic
         && Approach.InBounds(Map)
         && Approach.Walkable(Map)
         && !this.IsForbidden(pawn)
-        && pawn.CanReach(Approach, PathEndMode.OnCell, Danger.Deadly)
+        && pawn.CanReach(Approach, PathEndMode.OnCell, danger)
         && (Occupant == null || retrieve == OccupantBody && (Occupant.Downed || Occupant.Dead));
 
     internal void Claim(Pawn pawn)

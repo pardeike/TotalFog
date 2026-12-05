@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>дежурить на вышке</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>дежурить на</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>дежурит на</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>спасать с дозорной вышки</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>спасти</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>спасти</TotalFog_WatchtowerRescue.gerund>

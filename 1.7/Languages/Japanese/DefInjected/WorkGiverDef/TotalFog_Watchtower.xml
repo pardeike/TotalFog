@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>監視塔で見張る</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>見張る</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>見張り中</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>見張り塔から救助</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>を救助</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>を救助する</TotalFog_WatchtowerRescue.gerund>

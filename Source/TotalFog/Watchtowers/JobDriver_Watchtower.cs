@@ -12,6 +12,8 @@ public sealed class JobDriver_Watchtower : JobDriver
     internal Building_Watchtower Tower => job.targetA.Thing as Building_Watchtower;
     private bool Descending => job.def == WatchtowerDefOf.TotalFog_WatchtowerDescend;
     private bool Retrieving => job.def == WatchtowerDefOf.TotalFog_WatchtowerRetrieve;
+    private bool AutomaticWatch =>
+        !job.playerForced && job.workGiverDef == WatchtowerDefOf.TotalFog_WatchtowerLookout;
     private float startingElevation;
     private bool goingDown;
     private int duration;
@@ -37,6 +39,7 @@ public sealed class JobDriver_Watchtower : JobDriver
         // Drafting converts timed building use into holding this position.
         // Keep the same driver, reservation and platform occupation.
         job.count = 0;
+        job.workGiverDef = null;
         CurToil.defaultCompleteMode = ToilCompleteMode.Never;
         return true;
     }
@@ -55,11 +58,26 @@ public sealed class JobDriver_Watchtower : JobDriver
     private float Progress =>
         duration == 0 ? 0 : Mathf.Clamp01(1f - ticksLeftThisToil / (float)duration);
 
+    internal static bool NeedsWatchBreak(Pawn pawn) =>
+        pawn.needs.food?.CurLevelPercentage < .18f || pawn.needs.rest?.CurLevelPercentage < .15f;
+
+    private bool CanStartAscent() =>
+        AutomaticWatch
+            ? WorkGiver_WatchtowerLookout.CanStartShift(pawn, Tower)
+            : Tower?.CanEnter(pawn, Retrieving ? job.targetC.Thing : null) == true;
+
+    private bool AlreadyWatching =>
+        job.def == WatchtowerDefOf.TotalFog_WatchtowerWatch
+        && pawn.Drafted
+        && Tower is { Watching: true, Elevation: 1 } tower
+        && tower.Occupant == pawn
+        && tower.Position == pawn.Position;
+
     public override bool TryMakePreToilReservations(bool errorOnFailed)
     {
         if (Descending)
             return Tower?.HasActor(pawn) == true;
-        if (Tower?.CanEnter(pawn, Retrieving ? job.targetC.Thing : null) != true)
+        if (!AlreadyWatching && !CanStartAscent())
             return false;
         return pawn.Reserve(Tower, job, 1, -1, null, errorOnFailed)
             && (!Retrieving || pawn.Reserve(job.targetC, job, 1, -1, null, errorOnFailed))
@@ -109,12 +127,25 @@ public sealed class JobDriver_Watchtower : JobDriver
             }
             // A downed pawn or corpse at the top stays there for ladder retrieval.
         });
+        var watch = !Descending && !Retrieving ? ToilMaker.MakeToil("Watch from tower") : null;
         if (!Descending)
         {
-            yield return Toils_Goto.GotoCell(Tower.Approach, PathEndMode.OnCell);
+            var approach = Toils_Goto.GotoCell(Tower.Approach, PathEndMode.OnCell);
+            if (watch != null)
+            {
+                var startPath = approach.initAction;
+                approach.initAction = () =>
+                {
+                    if (AlreadyWatching)
+                        JumpToToil(watch);
+                    else
+                        startPath();
+                };
+            }
+            yield return approach;
             yield return Toils_General.Do(() =>
             {
-                if (!Tower.CanEnter(pawn, Retrieving ? job.targetC.Thing : null))
+                if (!CanStartAscent())
                     EndJobWith(JobCondition.Incompletable);
                 else if (!Retrieving)
                     Tower.Claim(pawn);
@@ -147,12 +178,11 @@ public sealed class JobDriver_Watchtower : JobDriver
                 Tower.RefreshSight();
             });
         }
-        if (!Descending && !Retrieving)
+        if (watch != null)
         {
             // The native rotation tracker always calls Job.GetTarget. None is
             // not a valid index there; B is unused until the ground exit.
             rotateToFace = TargetIndex.B;
-            var watch = ToilMaker.MakeToil("Watch from tower");
             watch.initAction = () => job.targetB = LocalTargetInfo.Invalid;
             // Drafted orders hold a position. Undrafted building use has a
             // bounded duration, including older/programmatic orders with no count.
@@ -174,12 +204,10 @@ public sealed class JobDriver_Watchtower : JobDriver
                         )
                     );
                 if (
-                    !job.playerForced
-                        && !pawn.Drafted
-                        && (
-                            pawn.needs.food?.CurLevelPercentage < .18f
-                            || pawn.needs.rest?.CurLevelPercentage < .15f
-                        )
+                    !job.playerForced && !pawn.Drafted && NeedsWatchBreak(pawn)
+                    || AutomaticWatch
+                        && pawn.IsHashIntervalTick(60)
+                        && !WorkGiver_WatchtowerLookout.CanKeepWatch(pawn, Tower)
                     || pawn.Downed
                     || pawn.InMentalState
                     || pawn.IsBurning()

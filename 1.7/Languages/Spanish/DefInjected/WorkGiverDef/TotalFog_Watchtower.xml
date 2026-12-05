@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>hacer guardia en una torre</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>vigilar desde</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>vigilando desde</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>rescatar de la torre de vigilancia</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>rescatar</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>rescatar</TotalFog_WatchtowerRescue.gerund>

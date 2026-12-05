@@ -2,18 +2,18 @@
 <Defs>
   <WorkTypeDef>
     <defName>TotalFog_Surveillance</defName>
-    <labelShort>cameras</labelShort>
-    <pawnLabel>Camera operator</pawnLabel>
-    <gerundLabel>operating cameras</gerundLabel>
-    <verb>Operate cameras</verb>
-    <description>Operate a camera console so your cameras can show their surroundings. Its priority is separate from basic work.</description>
+    <labelShort>surveillance</labelShort>
+    <pawnLabel>Lookout</pawnLabel>
+    <gerundLabel>keeping watch</gerundLabel>
+    <verb>Keep watch</verb>
+    <description>Operate camera consoles or take shifts of up to one hour in watchtowers. Camera consoles take priority.</description>
     <naturalPriority>50</naturalPriority>
     <alwaysStartActive>false</alwaysStartActive>
     <relevantSkills>
       <li>Intellectual</li>
     </relevantSkills>
     <workTags>
-      <li>Intellectual</li>
+      <li>AllWork</li>
     </workTags>
   </WorkTypeDef>
 </Defs>

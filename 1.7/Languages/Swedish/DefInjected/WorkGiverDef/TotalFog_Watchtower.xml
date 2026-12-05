@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <TotalFog_WatchtowerLookout.label>hålla utkik från ett vakttorn</TotalFog_WatchtowerLookout.label>
+  <TotalFog_WatchtowerLookout.verb>hålla utkik från</TotalFog_WatchtowerLookout.verb>
+  <TotalFog_WatchtowerLookout.gerund>håller utkik från</TotalFog_WatchtowerLookout.gerund>
   <TotalFog_WatchtowerRescue.label>rädda från vakttorn</TotalFog_WatchtowerRescue.label>
   <TotalFog_WatchtowerRescue.verb>rädda</TotalFog_WatchtowerRescue.verb>
   <TotalFog_WatchtowerRescue.gerund>räddar</TotalFog_WatchtowerRescue.gerund>

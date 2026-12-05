@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "configuration": "Release",
   "inputs": {
-    "Directory.Build.props": "01b85074ecca83b5ae496ad6f772a867b50ad2783bfd63b3b2ea307797bfacfa",
+    "Directory.Build.props": "398ea17d8c3e6468b793d90241a82f39443f98552aefd74ba2f31c0d11ecf1b7",
     "Source/Core/FeatureInstallation.cs": "ba225d3d475d06b52dc3803d9aea2612ec4c971b56a11fc1563a5d74bee8b50b",
     "Source/Core/FieldOfView.cs": "4edabbc921347407a4201053c01e9c70a4c00981946251a56922b8839d0776f5",
     "Source/Core/FogAppearance.cs": "d4f83beeed464e62a3403f631fdc6d5e7c73d28e35907c77180d3d3997fbed4e",
@@ -34,7 +34,7 @@
     "Source/TotalFog/Compatibility/BubbleIntegration.cs": "954e810cf9b70a7cdd049fd233096d7f52937632c0c911ab85ef1041af9eb87b",
     "Source/TotalFog/Compatibility/CombatExtendedIntegration.cs": "0118937d25a5f1d223f2deda55d8b611489c2269de77040540b7f44299b7858f",
     "Source/TotalFog/Compatibility/CombatExtendedProjectileDrawing.cs": "f2e505fe7f1361673a1aa36dfd0c0f324ed4d0c8c31325052cbea34c333f7e17",
-    "Source/TotalFog/Compatibility/CombatExtendedTowers.cs": "0a2bd07b0c7cef3839a660a7cf28dd9f7ee4fd718981f4e9fa0172bb20a5e1ad",
+    "Source/TotalFog/Compatibility/CombatExtendedTowers.cs": "6209db4f3a4ef84df1da0b024337f307753472dd330f00d30b570a749f0a2d73",
     "Source/TotalFog/Compatibility/GravshipVisibility.cs": "c58a79b8e000d23195de6564232b7063d941dd572f8ab91ceb9875168cd444d8",
     "Source/TotalFog/Compatibility/LegacySaveTypes.Patches.cs": "cd1827e16d2c24cace09575b771912e7ae46306e4586093ddcc2afbf1fd934f3",
     "Source/TotalFog/Compatibility/LegacySaveTypes.cs": "3317c8827d6db62852169a3f530f43168df083c7dc1d5ce45cc56c2045e3a3f9",
@@ -118,9 +118,9 @@
     "Source/TotalFog/TotalFog.csproj": "0251a84c67a6fd2995ac83d20560fec0ef299f152ec191611604b9cc9a62fa1e",
     "Source/TotalFog/Utils/FogThingUtility.cs": "6b58cd552519de9eaf6b400067fbf306b703f0308df2ca5044f614330bc7b4db",
     "Source/TotalFog/Visibility.cs": "7306788f5da28b0f37a9ca110f788c90d132bd219c8644df70438dce9d025c11",
-    "Source/TotalFog/Watchtowers/Building_Watchtower.cs": "1bf3222f834daa3d72029386900cffb0724953931919a274d7f0634314f92a62",
+    "Source/TotalFog/Watchtowers/Building_Watchtower.cs": "53347be064d48d8378d3029ecc20ed6fa654c5a0117b9d92e37262176c9097aa",
     "Source/TotalFog/Watchtowers/Graphic_WatchtowerPreview.cs": "9b16ceb2dda6ae1d386da56794ac78be7bf0eae57036c2ebb1f6ecdfe8d0126d",
-    "Source/TotalFog/Watchtowers/JobDriver_Watchtower.cs": "bed7747329eab947b86f48f871cf31eb1d5bd452b8cb16ff0a745719d03a74a8",
+    "Source/TotalFog/Watchtowers/JobDriver_Watchtower.cs": "6c28b56d6c7d7a6f022b00540e300358da64e7ab1937c5c2e049a24f4dcffbf7",
     "Source/TotalFog/Watchtowers/MapComponent_Watchtowers.cs": "140185ae152df88783893a93b6843e9ac6220680947489df366e9006b30026ff",
     "Source/TotalFog/Watchtowers/PlaceWorker_Watchtower.cs": "f4484c30bb35bc7e0eaafeae19c23cb7e73615b61744547211410be2a81728b8",
     "Source/TotalFog/Watchtowers/TowerBedSearch.cs": "687e8be7588223bd7023d4f2673ce0fb8ac12cbaff0c4055694de5e7fdee848f",
@@ -130,10 +130,11 @@
     "Source/TotalFog/Watchtowers/TowerPresentation.cs": "a8fca6fbffbc0f1bfb5a6b7e392554cb76103c8941fbd5a1aae66b5ae5ca9887",
     "Source/TotalFog/Watchtowers/WatchtowerGraphic.cs": "c17c717720c7b91e664352e8016bea94d6d01e07e79203873bf3f5df05831c45",
     "Source/TotalFog/Watchtowers/WatchtowerIcons.cs": "44445d65aad7c08253b710342b258abf352264e4cf990d2dd562c1885833dcef",
-    "Source/TotalFog/Watchtowers/WatchtowerPatches.cs": "b761ea9eaab2e4c381601aac776204fb579ef028f02b3060ebe284e53938742b",
+    "Source/TotalFog/Watchtowers/WatchtowerPatches.cs": "8a9699600c4864afd04ab782a77f846bd0ad97afa40918285fb7013046845a58",
     "Source/TotalFog/Watchtowers/WatchtowerWallJoins.cs": "6715463e3d6d419aedc97a5dd3ef428ee6c482e7287844cf7b47b509ade026ab",
+    "Source/TotalFog/Watchtowers/WorkGiver_WatchtowerLookout.cs": "7c359718b416d4cfffb8901bb91d68ef5e4032ab81dd8558a618669bd1502c75",
     "Source/TotalFog/Watchtowers/WorkGiver_WatchtowerRescue.cs": "7422d00fb7ab1ea71820d7e1ffdfab223755c3fb001a78364a4653e8947b576f",
     "global.json": "2173d0f4243f471a07a939fb0eda8c9659cddbfa5f8471996f7be8361b33a18f"
   },
-  "dllSha256": "fc2602127f2f14cc1ec99968be0c3e72c0344797f0829e39acaa36665ec22714"
+  "dllSha256": "671d9d5f4bfad7f1e334b14569a64aa61c3f17fb1dd92bc715b12bd5b0b665ad"
 }

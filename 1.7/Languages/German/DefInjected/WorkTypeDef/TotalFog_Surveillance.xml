@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <TotalFog_Surveillance.description>Eine Kamerakonsole bedienen, damit deine Kameras ihre Umgebung zeigen können. Die Priorität ist von der Hilfsarbeit getrennt.</TotalFog_Surveillance.description>
-  <TotalFog_Surveillance.labelShort>Kameras</TotalFog_Surveillance.labelShort>
-  <TotalFog_Surveillance.pawnLabel>Kamerabediener</TotalFog_Surveillance.pawnLabel>
-  <TotalFog_Surveillance.gerundLabel>Kamerabedienung</TotalFog_Surveillance.gerundLabel>
-  <TotalFog_Surveillance.verb>Kameras bedienen</TotalFog_Surveillance.verb>
+  <TotalFog_Surveillance.description>Bediene Kamerakonsolen oder halte auf einem Wachturm bis zu einer Stunde Wache. Kamerakonsolen haben Vorrang.</TotalFog_Surveillance.description>
+  <TotalFog_Surveillance.labelShort>Überwachung</TotalFog_Surveillance.labelShort>
+  <TotalFog_Surveillance.pawnLabel>Wachposten</TotalFog_Surveillance.pawnLabel>
+  <TotalFog_Surveillance.gerundLabel>Wache halten</TotalFog_Surveillance.gerundLabel>
+  <TotalFog_Surveillance.verb>Wache halten</TotalFog_Surveillance.verb>
 </LanguageData>
